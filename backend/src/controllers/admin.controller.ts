@@ -6,16 +6,16 @@ import {
   loginAdminSchema,
 } from "../validators/admin.validator";
 import { AdminService } from "../services/admin.services";
-import { Administrator } from "@prisma/client";
 import { AdminResponseDTO } from "../dto/admin.dto";
+import { AdminWithUser } from "../interfaces/adminRepository.interface";
 
 const service = new AdminService();
 
-function toResponseDTO(admin: Administrator): AdminResponseDTO {
+function toResponseDTO(admin: AdminWithUser): AdminResponseDTO {
   return {
     id: admin.id,
     name: admin.name,
-    email: admin.email,
+    email: admin.user.email,
   };
 }
 

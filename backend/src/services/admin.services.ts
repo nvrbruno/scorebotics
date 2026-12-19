@@ -51,12 +51,12 @@ export class AdminService {
     newPassword: string,
   ) {
     const admin = await repository.findById(id);
-    if (!admin) {
+    if (!admin || !admin.user.passwordHash) {
       throw new Error("Invalid credentials.");
     }
 
     const isCurrentValid = await argon2.verify(
-      admin.passwordHash,
+      admin.user.passwordHash,
       currentPassword,
     );
     if (!isCurrentValid) {
@@ -73,17 +73,17 @@ export class AdminService {
 
   async login(email: string, password: string) {
     const admin = await repository.findByEmail(email);
-    if (!admin) {
+    if (!admin || !admin.user.passwordHash) {
       throw new Error("Invalid credentials.");
     }
 
-    const isValid = await argon2.verify(admin.passwordHash, password);
+    const isValid = await argon2.verify(admin.user.passwordHash, password);
     if (!isValid) {
       throw new Error("Invalid credentials.");
     }
 
     const token = jwt.sign(
-      { sub: admin.id, role: "admin" },
+      { sub: admin.user.id, role: "admin" },
       process.env.JWT_SECRET!,
       { expiresIn: "7d" },
     );

@@ -6,18 +6,29 @@ const prisma = new PrismaClient();
 
 async function main() {
   const passwordHash = await argon2.hash(process.env.SEED_ADMIN_PASSWORD!);
+  const email = process.env.SEED_ADMIN_EMAIL!;
 
-  await prisma.administrator.upsert({
-    where: { email: process.env.SEED_ADMIN_EMAIL! },
+  const user = await prisma.user.upsert({
+    where: { email },
     update: {},
     create: {
-      name: "Admin Master",
-      email: process.env.SEED_ADMIN_EMAIL!,
+      email,
       passwordHash,
+      role: "admin",
+      status: "active",
     },
   });
 
-  console.log("Admin inicial criado/verificado.");
+  await prisma.administrator.upsert({
+    where: { userId: user.id },
+    update: {},
+    create: {
+      userId: user.id,
+      name: "Admin Master",
+    },
+  });
+
+  console.log("Admin seeded.");
 }
 
 main()
